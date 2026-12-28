@@ -4,11 +4,15 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-secret-key-change-in-production")
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
+def env(name, default=""):
+    return os.environ.get(name, default).strip()
+
+
+SECRET_KEY = env("DJANGO_SECRET_KEY", "unsafe-dev-key")
+DEBUG = env("DJANGO_DEBUG", "false").lower() == "true"
 ALLOWED_HOSTS = [
     h.strip()
-    for h in os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost,.vercel.app").split(",")
+    for h in env("ALLOWED_HOSTS", "127.0.0.1,localhost,.vercel.app").split(",")
     if h.strip()
 ]
 
@@ -57,7 +61,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-DB_ENGINE = os.environ.get("DB_ENGINE", "mysql").lower()
+DB_ENGINE = env("DB_ENGINE", "mysql").lower()
 if DB_ENGINE == "sqlite":
     DATABASES = {
         "default": {
@@ -66,7 +70,7 @@ if DB_ENGINE == "sqlite":
         }
     }
 else:
-    DB_SSL = os.environ.get("DB_SSL", "false").lower() in {
+    DB_SSL = env("DB_SSL", "true").lower() in {
         "1",
         "true",
         "yes",
@@ -76,20 +80,20 @@ else:
         "charset": "utf8mb4",
     }
     if DB_SSL:
-        DB_OPTIONS["ssl"] = (
-            {"ca": os.environ["DB_SSL_CA"]}
-            if os.environ.get("DB_SSL_CA")
-            else {}
-        )
+        DB_OPTIONS["ssl"] = {}
+        db_ssl_ca = env("DB_SSL_CA")
+        if db_ssl_ca:
+            DB_OPTIONS["ssl"]["ca"] = db_ssl_ca
 
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
-            "NAME": os.environ.get("DB_NAME", "bookeasy_db"),
-            "USER": os.environ.get("DB_USER", "root"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", "nandha"),
-            "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
-            "PORT": os.environ.get("DB_PORT", "3306"),
+            "NAME": env("DB_NAME", "bookeasy_db"),
+            "USER": env("DB_USER", "root"),
+            "PASSWORD": env("DB_PASSWORD", "nandha"),
+            "HOST": env("DB_HOST", "127.0.0.1"),
+            "PORT": env("DB_PORT", "3306"),
+            "CONN_MAX_AGE": 60,
             "OPTIONS": DB_OPTIONS,
         }
     }
@@ -112,7 +116,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CORS_ALLOWED_ORIGINS = [
     o.strip()
-    for o in os.environ.get(
+    for o in env(
         "CORS_ALLOWED_ORIGINS",
         "http://localhost:8080,http://127.0.0.1:8080",
     ).split(",")
@@ -123,7 +127,7 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 ]
 CSRF_TRUSTED_ORIGINS = [
     o.strip()
-    for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    for o in env("CSRF_TRUSTED_ORIGINS").split(",")
     if o.strip()
 ]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
