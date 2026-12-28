@@ -66,6 +66,22 @@ if DB_ENGINE == "sqlite":
         }
     }
 else:
+    DB_SSL = os.environ.get("DB_SSL", "false").lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+    DB_OPTIONS = {
+        "charset": "utf8mb4",
+    }
+    if DB_SSL:
+        DB_OPTIONS["ssl"] = (
+            {"ca": os.environ["DB_SSL_CA"]}
+            if os.environ.get("DB_SSL_CA")
+            else {}
+        )
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
@@ -74,9 +90,7 @@ else:
             "PASSWORD": os.environ.get("DB_PASSWORD", "nandha"),
             "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
             "PORT": os.environ.get("DB_PORT", "3306"),
-            "OPTIONS": {
-                "charset": "utf8mb4",
-            },
+            "OPTIONS": DB_OPTIONS,
         }
     }
 
@@ -112,6 +126,7 @@ CSRF_TRUSTED_ORIGINS = [
     for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
     if o.strip()
 ]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
