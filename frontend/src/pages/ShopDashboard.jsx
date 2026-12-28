@@ -30,11 +30,7 @@ export default function ShopDashboard() {
       const svcList = Array.isArray(sData) ? sData : sData.results || [];
       const bkList = Array.isArray(bData) ? bData : bData.results || [];
       setServices(svcList);
-      setBookings(
-        user?.is_staff
-          ? bkList
-          : bkList.filter((b) => b.shop_owner_username === user?.username)
-      );
+      setBookings(bkList);
     } catch (err) {
       setError(err.message);
     }
@@ -88,7 +84,7 @@ export default function ShopDashboard() {
       <section className="page-banner">
         <h1>Shop Owner Portal</h1>
         <p>
-          {user?.shop_name ? `${user.shop_name} · ` : ""}
+          {user?.shop_name ? `${user.shop_name} Â· ` : ""}
           Accept, reject, or complete customer bookings for your services.
         </p>
       </section>
@@ -129,9 +125,9 @@ export default function ShopDashboard() {
                       <div className="service-meta" style={{ margin: 0 }}>{b.contact_phone}</div>
                     </td>
                     <td>{b.service_name}</td>
-                    <td>{b.booking_date} · {b.time_slot}</td>
+                    <td>{b.booking_date} Â· {b.time_slot}</td>
                     <td>{b.guests}</td>
-                    <td>₹{Number(b.total_price).toLocaleString("en-IN")}</td>
+                    <td>â‚¹{Number(b.total_price).toLocaleString("en-IN")}</td>
                     <td><span className={`badge badge-${b.status}`}>{b.status_display}</span></td>
                     <td style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                       {b.status !== "confirmed" && (
@@ -178,7 +174,7 @@ export default function ShopDashboard() {
                 <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
               </div>
               <div className="field">
-                <label>Price (₹)</label>
+                <label>Price (â‚¹)</label>
                 <input type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
               </div>
               <div className="field">
@@ -205,3 +201,4 @@ export default function ShopDashboard() {
     </>
   );
 }
+
