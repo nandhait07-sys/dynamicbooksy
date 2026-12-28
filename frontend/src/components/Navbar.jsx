@@ -15,12 +15,12 @@ export default function Navbar() {
     <header className="topbar-wrap">
       <div className="topbar-meta">
         <div className="topbar-meta-inner">
-          <span>Barber Shop · Hotels · Function Halls</span>
+          <span>Barber Shop Â· Hotels Â· Function Halls</span>
           <div className="topbar-auth">
             {user ? (
               <>
                 <span style={{ opacity: 0.9, marginRight: "10px" }}>
-                  Hi, {user.username} ({user.is_staff ? "admin" : user.role || "user"})
+                  Hi, {user.username} ({user.role || "user"})
                 </span>
                 <button type="button" onClick={handleLogout}>
                   Logout
@@ -48,11 +48,11 @@ export default function Navbar() {
             Home
           </NavLink>
           {user && <NavLink to="/bookings">My Bookings</NavLink>}
-          {(isShop || user?.is_staff) && <NavLink to="/shop">Shop Portal</NavLink>}
-          {user?.is_staff && <NavLink to="/admin">Admin Panel</NavLink>}
+          {isShop && <NavLink to="/shop">Shop Portal</NavLink>}
           {!user && <NavLink to="/register">Shop Login / Register</NavLink>}
         </div>
       </nav>
     </header>
   );
 }
+
