@@ -1,5 +1,9 @@
-django>=5.0
+Django==5.2.20
 djangorestframework
 djangorestframework-simplejwt
 django-cors-headers
 PyMySQL
+gunicorn
+whitenoise
+cryptography
+
