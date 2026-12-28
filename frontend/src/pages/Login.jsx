@@ -14,15 +14,13 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      const data = await apiRequest("/auth/login/", {
+      const tokenData = await apiRequest("/api/token/", {
         method: "POST",
         body: JSON.stringify({ username: username.trim(), password }),
       });
-      saveAuthSession(data);
-      const role = data.user?.role;
-      if (data.user?.is_staff || role === "admin") {
-        navigate("/admin");
-      } else if (role === "shop") {
+      const user = await apiRequest("/auth/me/");
+      saveAuthSession({ ...tokenData, user });
+      if (user?.role === "shop") {
         navigate("/shop");
       } else {
         navigate("/");
@@ -41,7 +39,7 @@ export default function Login() {
           <div>
             <h2>Welcome back</h2>
             <p style={{ lineHeight: 1.7 }}>
-              Sign in as a Customer, Shop Owner (Barber / Hotel / Hall), or Admin to manage reservations.
+              Sign in as a Customer or Shop Owner (Barber / Hotel / Hall) to manage reservations.
             </p>
           </div>
           <p style={{ fontSize: "0.78rem", textTransform: "uppercase" }}>BookEasy</p>
@@ -71,3 +69,4 @@ export default function Login() {
     </main>
   );
 }
+
